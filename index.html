@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f5ef" />
+  <meta name="description" content="A useful set of private, browser-based tools. Pick a file once, choose a tool, and download the result." />
+  <title>Toolshed — Good tools. No fuss.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- PDF, ZIP, and QR helpers run locally in this tab. The files selected below are never sent to these CDNs. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script type="module">
+    try {
+      const version = '6.5.438';
+      const pdfjs = await import(`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.min.mjs`);
+      pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.mjs`;
+      window.ToolshedPDFJS = pdfjs;
+    } catch (error) {
+      window.ToolshedPDFJSError = error;
+    }
+  </script>
+  <script defer src="app.js"></script>
+  <script defer src="extensions.js"></script>
+</head>
+<body>
+  <div class="announcement"><span class="announce-mark">✳</span> Good tools for the little jobs. <span class="announce-sep">·</span> Free, private, and ready when you are.</div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Toolshed home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8.5 12 4l8 4.5v9L12 22l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v9"/></svg></span><span>toolshed</span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a class="nav-link active" href="#home">Home</a><a class="nav-link" href="#browse">Explore</a><a class="nav-link" href="#tools">Popular</a><a class="nav-link" href="#privacy">About</a></nav>
+    <div class="top-actions"><span class="local-badge"><i></i> ON-DEVICE</span><button class="button button-quiet" id="favoritesButton" type="button"><span>☆</span> Favorites <span class="favorite-count" id="favoriteCount">0</span></button><button class="icon-button mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open categories">☰</button></div>
+  </header>
+
+  <main id="home" class="app-shell">
+    <section class="welcome" aria-labelledby="welcomeTitle">
+      <div class="welcome-copy"><div class="eyebrow"><span class="eyebrow-line"></span> THE INTERNET'S UTILITY DRAWER</div><h1 id="welcomeTitle">Good tools.<br /><span>No fuss.</span></h1><p>Handy little tools for the things you do every day.<br class="desktop-break" /> All in one place. All right here in your browser.</p></div>
+      <div class="welcome-workbench">
+        <label class="searchbox"><span class="search-icon" aria-hidden="true">⌕</span><input id="searchInput" type="search" autocomplete="off" placeholder="Find a tool… try “resize image”" aria-label="Search tools"/><kbd>⌘ K</kbd></label>
+        <div class="privacy-hint"><span>✳ &nbsp;100% free</span><span>◉ &nbsp;No sign-up</span><span>⌂ &nbsp;Files stay on your device</span></div>
+        <div class="dropzone" id="dropzone"><div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></div><div class="drop-copy"><strong id="dropTitle">Got a file? Drop it here.</strong><span id="dropSub">Choose it once. We'll carry it into the tool you pick.</span></div><button class="button button-light" id="chooseFileButton" type="button">Choose file</button><input id="universalFileInput" type="file" multiple hidden /></div>
+        <div class="file-handoff" id="fileHandoff" hidden></div>
+      </div>
+    </section>
+
+    <div class="browse-layout" id="browse">
+      <aside class="sidebar" id="sidebar"><div class="sidebar-heading"><span>YOUR WORKSPACE</span><button class="icon-button sidebar-close" id="sidebarClose" type="button" aria-label="Close categories">×</button></div><button class="side-item current" data-view="all" type="button"><span class="side-glyph">⌂</span><span>All tools</span><span class="side-count" id="allCount">549</span></button><button class="side-item" data-view="favorites" type="button"><span class="side-glyph">☆</span><span>Favorites</span><span class="side-count" id="sideFavoriteCount">0</span></button><div class="side-divider"></div><div class="sidebar-heading"><span>CATEGORIES</span></div><div id="categoryList" class="category-list"></div><div class="sidebar-bottom"><span class="sidebar-spark">✳</span><div><b>Private by design</b><small>Your files stay on this device.</small></div></div></aside>
+
+      <div class="browse-main">
+        <section class="section-block quick-section" aria-labelledby="quickTitle"><div class="section-heading"><div><div class="section-kicker" id="toolsKicker">A FEW GOOD PLACES TO START</div><h2 id="quickTitle">Popular around the shed</h2><p id="resultSummary">The handy ones people reach for most.</p></div><button class="text-button" id="clearFilters" type="button" hidden>Clear filters ×</button></div><div class="tool-grid" id="toolGrid"></div><div class="empty-state" id="emptyState" hidden><span>⌕</span><b>No tools found</b><p>Try another search or clear your filters.</p><button class="button button-light" id="emptyClear" type="button">Show all tools</button></div></section>
+        <section class="section-block recent-section" id="recentSection"><div class="section-heading compact-heading"><div><div class="section-kicker">PICK UP WHERE YOU LEFT OFF</div><h2>Recently used</h2></div><button class="text-button" id="clearRecent" type="button">Clear</button></div><div class="recent-list" id="recentList"></div></section>
+        <section class="section-block shortcuts-section"><div class="section-heading compact-heading"><div><div class="section-kicker">SHORTCUTS</div><h2>Common little jobs</h2><p>One click closer to done.</p></div></div><div class="shortcut-list" id="shortcutList"></div></section>
+      </div>
+    </div>
+    <section class="trust-panel" id="privacy"><div class="trust-copy"><span class="trust-icon">⌂</span><div><h2>Your files are yours. Full stop.</h2><p>Tools run in your browser. Your work stays on your device, where it belongs.</p></div></div><div class="trust-points"><span><b>✓</b> No uploads</span><span><b>✓</b> No account</span><span><b>✓</b> Works offline after load</span></div></section>
+  </main>
+  <footer class="footer"><a class="footer-brand" href="#home">toolshed</a><span>A little room for useful things.</span><div class="footer-links"><a href="#privacy">Privacy first</a><a href="#browse">All tools</a><a href="#home">Back to top ↑</a></div><span>Made for getting things done.</span></footer>
+
+  <div class="modal-backdrop" id="toolModal" hidden><section class="tool-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-header"><div class="modal-title-block"><div class="modal-meta"><span id="modalCategory"></span><span class="meta-dot">·</span><span>Runs locally</span></div><h2 id="modalTitle">Tool</h2><p id="modalDescription"></p></div><button class="icon-button modal-close" id="modalClose" type="button" aria-label="Close tool">×</button></header><div class="modal-body" id="modalBody"></div><footer class="modal-footer"><span><i></i> Your file stays on this device</span><button class="text-button" id="modalCloseFooter" type="button">Close</button></footer></section></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
